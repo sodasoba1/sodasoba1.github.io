@@ -43,8 +43,13 @@ function dashboard(){const x=el("div");x.append(head("Dashboard","Sun 29 Nov · 
 const pair=el("div","grid dashboard-pair");const dl=panel("From SABnzbd","42.8 GB in the last 2 weeks","download");dl.append(bars([34,12,18,5,28,92,9],"warm"),chartLabels());const ph=panel("From Pi-hole",state.blocking?"Blocking on":"Blocking paused","shield");const metrics=el("div","metric-line");add(metrics,metric("48211","Queries today"),metric("7342","Blocked","red-text"),metric("15.2%","Blocked share"));ph.append(metrics,bars([45,65,80,75,52,35,38,58,77,77,58,39,35,52,75,80,65,45,34,50,72,80,74,15]),chartLabels());pair.append(dl,ph);x.append(pair);
 x.append(posterRow("From Sonarr","Airing next",[["Signal Fire",2026,"TV-14","p3"],["The Lighthouse Year",2025,"TV-MA","p5"],["Common Ground",2026,"PG-13","p8"],["Northern Line",2025,"TV-14","p12"],["Small Planet",2025,"TV-PG","p2"]],"calendar"));
 x.append(posterRow("From Radarr","Coming soon",[["The Long Orbit",2026,"PG-13","p9"],["Small Hours",2026,"PG-13","p6"]],"calendar"));
+x.append(posterRow("From Radarr and Sonarr","Recently downloaded",[movies[6],movies[8],movies[12],movies[2]],"download"));
+const pending=panel("From Seerr","Pending requests","sparkles");
+state.requests.filter(r=>r.status==="Pending").forEach(r=>{const idx=state.requests.indexOf(r),row=el("div","data-row"),name=el("span","",r.title+" · requested by "+r.user),actions=el("span","");add(actions,button("Approve","approve:"+idx,"demo-control primary"),button("Decline","decline:"+idx,"demo-control"));add(row,name,actions);pending.append(row)});
+if(state.requests.some(r=>r.status==="Pending"))x.append(pending);
 x.append(posterRow("From Seerr","Trending movies this week",[movies[12],movies[3],movies[11],movies[4]],"sparkles"));
 x.append(posterRow("From Seerr","Popular movies",[movies[6],movies[1],movies[8],movies[10],movies[2]],"sparkles"));
+x.append(posterRow("From Radarr","Missing movies",[movies[0],movies[5],movies[10]],"film"));
 return x}
 function tabs(page,items){const t=el("div","tabs");items.forEach(label=>{const b=el("button","tab"+(state.tab[page]===label?" active":""),label);b.type="button";b.dataset.tab=label;t.append(b)});return t}
 function queueList(){const list=el("div","list-panel");queue.forEach((q,i)=>{const row=el("button","queue-item");row.type="button";row.dataset.queue=String(i);const title=el("div","queue-title",q[0]),status=el("div","queue-status",state.paused?"Paused":q[3]);const sub=el("div","queue-sub",q[1]+" · "+q[4]+" remaining");const progress=el("div","progress "+(q[5]==="amber"?"amber":"")),fill=el("i");fill.style.width=q[2]+"%";progress.append(fill);add(row,title,status,sub,progress);list.append(row)});return list}
