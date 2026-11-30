@@ -8,6 +8,7 @@ on:
       - 'brewdash/demo/index.html'
       - 'brewdash/demo/demo.css'
       - 'brewdash/demo/demo.js'
+      - 'brewdash/interactive/**'
       - '.github/workflows/brewdash-demo-assets.yml'
 
 permissions:
@@ -50,6 +51,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check interactive prototype JavaScript
+        run: node --check site/brewdash/interactive/app.js
+
       - name: Build BrewDash from source
         working-directory: source/BrewDash
         run: cargo build --release --locked --bin brewdash
@@ -68,11 +72,12 @@ jobs:
       - name: Update website screenshot assets
         run: |
           set -eu
-          mkdir -p site/brewdash/demo/assets
+          mkdir -p site/brewdash/demo/assets site/brewdash/interactive/assets
           cp "$RUNNER_TEMP"/brewdash-screenshots/*.png site/brewdash/demo/assets/
+          cp source/BrewDash/assets/fonts/inter-400.ttf source/BrewDash/assets/fonts/inter-600.ttf site/brewdash/interactive/assets/
           git -C site config user.name "github-actions[bot]"
           git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C site add brewdash/demo/assets
+          git -C site add brewdash/demo/assets brewdash/interactive/assets
           if git -C site diff --cached --quiet; then
             echo "Screenshot assets are already up to date."
           else
