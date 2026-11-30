@@ -225,3 +225,5 @@ button{color:inherit}
 .h98{height:98%}.w98{width:98%}
 .h99{height:99%}.w99{width:99%}
 .h100{height:100%}.w100{width:100%}
+
+.panel-head svg{width:25px;height:25px;flex:none}
