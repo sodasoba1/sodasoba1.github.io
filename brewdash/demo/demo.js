@@ -32,7 +32,7 @@ const svg=(name)=>{const paths={home:"M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v
 const add=(p,...xs)=>xs.forEach(x=>p.append(x));
 const button=(txt,action,cls="demo-control")=>{const b=el("button",cls,txt);b.type="button";b.dataset.action=action;return b};
 const head=(title,meta="")=>{const h=el("header","page-head"),l=el("div","page-title-wrap");l.append(el("i","page-accent"),el("h1","",title));h.append(l);const m=el("div","page-meta",meta||"DEMO PREVIEW · FICTIONAL DATA");h.append(m);return h};
-const panelHead=(source,title,iconName)=>{const h=el("div","panel-head");if(iconName){const i=svg(iconName);i.style.width="25px";i.style.height="25px";h.append(i)}add(h,el("span","source",source),el("span","dot","•"),el("span","",title));return h};
+const panelHead=(source,title,iconName)=>{const h=el("div","panel-head");if(iconName){const i=svg(iconName);h.append(i)}add(h,el("span","source",source),el("span","dot","•"),el("span","",title));return h};
 const panel=(source,title,iconName)=>{const p=el("section","panel");p.append(panelHead(source,title,iconName));return p};
 const stat=(value,label,extra="")=>{const c=el("div","stat-card");add(c,el("div","stat-icon","◉"));const d=el("div");add(d,el("strong","",value),el("span","",label));if(extra)d.append(el("span","",extra));c.append(d);return c};
 const poster=(item,clickable=true)=>{const [title,year,rating,colour]=item;const b=el("button","poster-card");b.type="button";b.dataset.movie=title;const art=el("div","poster-art "+colour);art.append(el("span","",title));const info=el("span","poster-title",title);const sub=el("span","poster-sub",year+" · "+rating);add(b,art,info,sub);if(!clickable)b.disabled=true;return b};
