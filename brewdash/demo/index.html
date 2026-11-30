@@ -13,21 +13,15 @@
 <body>
 <div class="app">
   <aside class="rail" aria-label="BrewDash navigation">
-    <a class="brand" href="#dashboard" aria-label="BrewDash demo home"><span class="brand-icon">B</span><span class="brand-name">BrewDash</span></a>
-    <div class="rail-label">WORKSPACE</div>
+    <a class="brand" href="#dashboard" aria-label="BrewDash demo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 9h24a3 3 0 0 1 3 3v19H9V12a3 3 0 0 1 3-3ZM17 5l7 4 7-4M18 37h12M21 31v6m6-6v6M15 42h18M18 17h12M18 23h8"/></svg></a>
     <nav id="navigation"></nav>
-    <div class="rail-bottom"><span class="demo-dot"></span><span>DEMO MODE</span></div>
   </aside>
   <main class="main">
-    <header class="topbar">
-      <div class="crumb"><span class="crumb-project">BREWDASH</span><span class="crumb-sep">/</span><span id="pageName">Dashboard</span></div>
-      <div class="top-actions"><span class="sample-label"><span class="live-dot"></span> SAMPLE DATA</span><a class="repo-link" href="https://github.com/sodasoba1/BrewDash" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
-    </header>
+    <div class="screen-topline"></div>
     <section class="content" id="content" tabindex="-1" aria-live="polite"></section>
-    <footer class="app-footer"><span>BREWDASH INTERACTIVE DEMO</span><span>All data is fictional · Nothing is sent or saved</span></footer>
   </main>
 </div>
 <div id="overlay-root"></div>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
