@@ -1,27 +1,84 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f1115">
-<meta name="description" content="Interactive, fictional-data preview of BrewDash for LG webOS.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'none'; worker-src 'none';">
-<title>BrewDash — Interactive Demo</title>
-<link rel="stylesheet" href="./demo.css">
-<script src="./demo.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="A screenshot-backed interactive preview of the real BrewDash webOS interface.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'none'; worker-src 'none';">
+  <title>BrewDash — Native UI Demo</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo.js" defer></script>
 </head>
 <body>
-<div class="app">
-  <aside class="rail" aria-label="BrewDash navigation">
-    <a class="brand" href="#dashboard" aria-label="BrewDash demo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 9h24a3 3 0 0 1 3 3v19H9V12a3 3 0 0 1 3-3ZM17 5l7 4 7-4M18 37h12M21 31v6m6-6v6M15 42h18M18 17h12M18 23h8"/></svg></a>
-    <nav id="navigation"></nav>
-  </aside>
-  <main class="main">
-    <div class="screen-topline"></div>
-    <section class="content" id="content" tabindex="-1" aria-live="polite"></section>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 9h24a3 3 0 0 1 3 3v19H9V12a3 3 0 0 1 3-3ZM17 5l7 4 7-4M18 37h12M21 31v6m6-6v6M15 42h18M18 17h12M18 23h8"/></svg>
+      <span>BrewDash</span>
+      <span class="demo-tag">NATIVE UI DEMO</span>
+    </div>
+    <div class="top-note">Fictional data · No live services connected</div>
+  </header>
+
+  <main class="layout">
+    <section class="viewer" aria-label="BrewDash application preview">
+      <div class="viewer-heading">
+        <div>
+          <p class="eyebrow">SCREEN PREVIEW</p>
+          <h1 id="screen-title">Dashboard</h1>
+          <p id="screen-description" class="description">The real BrewDash dashboard, captured from the native app.</p>
+        </div>
+        <div id="screen-count" class="screen-count">1 / 5</div>
+      </div>
+      <div class="screen-frame">
+        <img id="screen-image" src="./assets/dashboard.png" alt="BrewDash native dashboard screenshot" draggable="false">
+      </div>
+      <div class="viewer-footer">
+        <span id="screen-filename">dashboard.png</span>
+        <span>1920 × 1080 · Native application capture</span>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Demo controls">
+      <section class="control-section">
+        <p class="eyebrow">APP SECTIONS</p>
+        <nav id="section-nav" class="section-nav" aria-label="Choose a BrewDash section"></nav>
+      </section>
+
+      <section class="control-section remote-section">
+        <div class="section-heading">
+          <p class="eyebrow">REMOTE SIMULATOR</p>
+          <span class="local-only">LOCAL ONLY</span>
+        </div>
+        <div class="remote">
+          <button class="remote-key up" data-key="up" aria-label="Up">↑</button>
+          <button class="remote-key left" data-key="left" aria-label="Left">←</button>
+          <button class="remote-key ok" data-key="ok" aria-label="OK">OK</button>
+          <button class="remote-key right" data-key="right" aria-label="Right">→</button>
+          <button class="remote-key down" data-key="down" aria-label="Down">↓</button>
+        </div>
+        <div class="remote-actions">
+          <button class="action-key" data-key="back">Back</button>
+          <button class="action-key" data-key="home">Home</button>
+        </div>
+        <p class="hint">Keyboard: arrow keys, Enter / Space, Escape / Backspace.</p>
+      </section>
+
+      <section class="control-section">
+        <p class="eyebrow">SCREEN CAPTURES</p>
+        <div class="step-controls">
+          <button id="previous" class="step-button" type="button">Previous</button>
+          <button id="next" class="step-button primary" type="button">Next screen</button>
+        </div>
+        <p id="shot-name" class="shot-name">Dashboard · Main view</p>
+      </section>
+
+      <p class="safety-note">This is a read-only visual simulation. Controls only switch between pre-rendered screenshots. It cannot contact your network, call service APIs, open a QR pairing session, upload files or write to a repository.</p>
+    </aside>
   </main>
-</div>
-<div id="overlay-root"></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer class="footer">
+    <span>Built from the BrewDash source and its mock-server screenshot harness.</span>
+    <span>All names, addresses and service data shown are fictional.</span>
+  </footer>
 </body>
 </html>
