@@ -1,77 +1,84 @@
 "use strict";
-(()=>{
-const NAV=[
- ["dashboard","home","Dashboard"],["calendar","calendar","Calendar"],["sabnzbd","download","SABnzbd"],["radarr","film","Radarr"],["sonarr","tv","Sonarr"],["seerr","sparkles","Seerr"],["pihole","shield","Pi-hole"],["sites","globe","My sites"],["settings","settings","Settings"]
-];
-const movies=[
- ["The Archivist",2024,"PG-13","p1"],["Atlas of Rain",2014,"PG-13","p2"],["Blue Meridian",2021,"PG-13","p3"],["Copper Valley",2012,"PG-13","p4"],["Fable Street",2022,"PG-13","p5"],["Glass Garden",2017,"PG-13","p6"],["Harbor Lights",2008,"PG-13","p7"],["Iron Lantern",2020,"PG-13","p8"],["The Long Orbit",2009,"PG-13","p9"],["Lowland",2023,"PG-13","p10"],["Night Ferry",2011,"PG-13","p11"],["Northbound",2016,"R","p12"],["Paper Kingdoms",2026,"PG-13","p4"],["The Quiet Engine",2015,"PG-13","p3"]
-];
-const series=[
- ["Common Ground","Channel 9 · 2 seasons","p8","2 missing"],["Kitchen Table","Streamly · 2 seasons","p4",""],["The Lighthouse Year","Streamly · 2 seasons","p5",""],["Northern Line","Example TV · 2 seasons","p12",""],["Paper Moons","Channel 9 · 2 seasons","p9",""],["Signal Fire","Example TV · 2 seasons","p3",""],["Small Planet","Streamly · 2 seasons","p2","3 missing"],["Undertow","Example TV · 2 seasons","p10",""]
-];
-const queue=[
- ["Harbor.Lights.2160p.UHD.BluRay","movies · Force · 17.6 GB",63,"Downloading","2:47","green"],
- ["The.Long.Orbit.2160p.UHD.BluRay","tv · Normal · 17.6 GB",12,"Queued","9:10","green"],
- ["Paper.Kingdoms.2160p.UHD.BluRay","movies · Normal · 17.6 GB",0,"Queued","20:00","green"],
- ["Night.Ferry.2160p.UHD.BluRay","tv · Low · 17.6 GB",41,"Paused","0:00","amber"]
-];
-const requests=[{title:"Harbor Lights",user:"Sam",status:"Pending"},{title:"The Lighthouse Year",user:"Alex",status:"Pending"},{title:"Paper Kingdoms",user:"Robin",status:"Pending"},{title:"Northbound",user:"Sam",status:"Approved"}];
-const events=[
- ["Today","29 Nov","Signal Fire","S02E03 · Chapter 3","Downloaded","19:00","p3"],
- ["Tue","1 Dec","The Lighthouse Year","S02E03 · Chapter 3","Episode","20:00","p5"],
- ["Wed","2 Dec","Common Ground","S02E03 · Chapter 3","Downloaded","21:00","p8"],
- ["Thu","3 Dec","Northern Line","S02E03 · Chapter 3","Downloaded","22:00","p12"],
- ["Fri","4 Dec","The Long Orbit","Digital release","Movie","","p9"],
- ["Sat","5 Dec","Small Planet","S02E03 · Chapter 3","Episode","23:00","p2"],
- ["Sat","19 Dec","Small Hours","In cinemas","Movie","","p6"]
-];
-const state={page:"dashboard",tab:{sabnzbd:"Queue",radarr:"Library",sonarr:"Library",seerr:"Discover"},paused:false,blocking:true,requests:requests.map(x=>({...x})),query:"",selected:0,filter:"Everything"};
-const $=id=>document.getElementById(id);
-const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
-const svg=(name)=>{const paths={home:"M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7",calendar:"M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01",download:"M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4",film:"M3 4h18v16H3zM3 8h18M3 16h18M7 4v4m5-4v4m5-4v4M7 16v4m5-4v4m5-4v4",tv:"M3 5h18v13H3zM8 22h8M12 18v4M8 2l4 3 4-3",sparkles:"m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5ZM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z",shield:"M12 2 20 5v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5zM8.5 12l2.2 2.2 4.8-5",globe:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2 12h20M12 2c2.5 2.7 3.7 6 3.7 10S14.5 19.3 12 22c-2.5-2.7-3.7-6-3.7-10S9.5 4.7 12 2Z",settings:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 13.5l-2-.5v-4l2-.5 1-2-1-2 3-2 1.5 1.5h3L13 2l3 2-1 2 1 2 2 .5v4l-2 .5-1 2 1 2-3 2-1.5-1.5h-3L8 21l-3-2 1-2z",search:"M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM16 16l5 5"};const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",paths[name]||paths.home);s.append(p);return s};
-const add=(p,...xs)=>xs.forEach(x=>p.append(x));
-const button=(txt,action,cls="demo-control")=>{const b=el("button",cls,txt);b.type="button";b.dataset.action=action;if(cls.includes("disabled"))b.disabled=true;return b};
-const head=(title,meta="")=>{const h=el("header","page-head"),l=el("div","page-title-wrap");l.append(el("i","page-accent"),el("h1","",title));h.append(l);const m=el("div","page-meta",meta||"DEMO PREVIEW · FICTIONAL DATA");h.append(m);return h};
-const panelHead=(source,title,iconName)=>{const h=el("div","panel-head");if(iconName){const i=svg(iconName);h.append(i)}add(h,el("span","source",source),el("span","dot","•"),el("span","",title));return h};
-const panel=(source,title,iconName)=>{const p=el("section","panel");p.append(panelHead(source,title,iconName));return p};
-const stat=(value,label,extra="")=>{const c=el("div","stat-card");add(c,el("div","stat-icon","◉"));const d=el("div");add(d,el("strong","",value),el("span","",label));if(extra)d.append(el("span","",extra));c.append(d);return c};
-const poster=(item,clickable=true)=>{const [title,year,rating,colour]=item;const b=el("button","poster-card");b.type="button";b.dataset.movie=title;const art=el("div","poster-art "+colour);art.append(el("span","",title));const info=el("span","poster-title",title);const sub=el("span","poster-sub",year+" · "+rating);add(b,art,info,sub);if(!clickable)b.disabled=true;return b};
-const posterRow=(source,title,items,iconName)=>{const wrap=el("section","poster-row"),p=panel(source,title,iconName),strip=el("div","poster-strip");items.forEach(m=>strip.append(poster(m)));p.append(strip);wrap.append(p);return wrap};
-const bars=(values,kind="")=>{const c=el("div","chart");values.forEach(v=>{const b=el("i","bar "+kind);b.classList.add("h"+v);c.append(b)});return c};
-const chartLabels=()=>el("div","chart-labels","22:00                    02:00                    06:00                    10:00                    14:00                    18:00");
-function dashboard(){const x=el("div");x.append(head("Dashboard","Sun 29 Nov · 21:33"));const search=el("section","dashboard-search"),box=el("label","search-box");box.append(svg("search"));const input=el("input");input.placeholder="Search your movies, series and what is new";input.setAttribute("aria-label","Search your movies, series and what is new");input.value=state.query;input.addEventListener("input",()=>{state.query=input.value;});input.addEventListener("keydown",e=>{if(e.key==="Enter"){state.page="search";render()}});box.append(input);const actions=el("div","quick-actions");actions.append(button("Ⅱ  Pause downloads","pause","action"),button("⌕  Search missing movies","missing-movies","action"),button("⌕  Search missing episodes","missing-episodes","action"),button("▦  Phone setup unavailable","phone","action disabled"),button("◎  My sites","nav:sites","action"));search.append(box,actions);x.append(search);
-const pair=el("div","grid dashboard-pair");const dl=panel("From SABnzbd","42.8 GB in the last 2 weeks","download");dl.append(bars([34,12,18,5,28,92,9],"warm"),chartLabels());const ph=panel("From Pi-hole",state.blocking?"Blocking on":"Blocking paused","shield");const metrics=el("div","metric-line");add(metrics,metric("48211","Queries today"),metric("7342","Blocked","red-text"),metric("15.2%","Blocked share"));ph.append(metrics,bars([45,65,80,75,52,35,38,58,77,77,58,39,35,52,75,80,65,45,34,50,72,80,74,15]),chartLabels());pair.append(dl,ph);x.append(pair);
-x.append(posterRow("From Sonarr","Airing next",[["Signal Fire",2026,"TV-14","p3"],["The Lighthouse Year",2025,"TV-MA","p5"],["Common Ground",2026,"PG-13","p8"],["Northern Line",2025,"TV-14","p12"],["Small Planet",2025,"TV-PG","p2"]],"calendar"));
-x.append(posterRow("From Radarr","Coming soon",[["The Long Orbit",2026,"PG-13","p9"],["Small Hours",2026,"PG-13","p6"]],"calendar"));
-x.append(posterRow("From Radarr and Sonarr","Recently downloaded",[movies[6],movies[8],movies[12],movies[2]],"download"));
-const pending=panel("From Seerr","Pending requests","sparkles");
-state.requests.filter(r=>r.status==="Pending").forEach(r=>{const idx=state.requests.indexOf(r),row=el("div","data-row"),name=el("span","",r.title+" · requested by "+r.user),actions=el("span","");add(actions,button("Approve","approve:"+idx,"demo-control primary"),button("Decline","decline:"+idx,"demo-control"));add(row,name,actions);pending.append(row)});
-if(state.requests.some(r=>r.status==="Pending"))x.append(pending);
-x.append(posterRow("From Seerr","Trending movies this week",[movies[12],movies[3],movies[11],movies[4]],"sparkles"));
-x.append(posterRow("From Seerr","Popular movies",[movies[6],movies[1],movies[8],movies[10],movies[2]],"sparkles"));
-x.append(posterRow("From Radarr","Missing movies",[movies[0],movies[5],movies[10]],"film"));
-return x}
-function tabs(page,items){const t=el("div","tabs");items.forEach(label=>{const b=el("button","tab"+(state.tab[page]===label?" active":""),label);b.type="button";b.dataset.tab=label;t.append(b)});return t}
-function queueList(){const list=el("div","list-panel");queue.forEach((q,i)=>{const row=el("button","queue-item");row.type="button";row.dataset.queue=String(i);const title=el("div","queue-title",q[0]),status=el("div","queue-status",state.paused?"Paused":q[3]);const sub=el("div","queue-sub",q[1]+" · "+q[4]+" remaining");const progress=el("div","progress "+(q[5]==="amber"?"amber":"")),fill=el("i");fill.classList.add("w"+q[2]);progress.append(fill);add(row,title,status,sub,progress);list.append(row)});return list}
-function sab(){const x=el("div");x.append(head("SABnzbd"),tabs("sabnzbd",["Queue","History","Statistics","Options"]));const st=el("div","grid stats-row");add(st,stat(state.paused?"0 MB/s":"37.3 MB/s","Speed"),stat("6.2 GB","Left"),stat(state.paused?"Paused":"0:02:47","Time left"),stat("338 GB","Free space"));x.append(st);if(state.tab.sabnzbd==="Queue"){x.append(queueList());x.append(el("div","notice","Demo only: pause and resume changes the sample state. No SABnzbd server is contacted."))}else if(state.tab.sabnzbd==="History"){const p=panel("SABnzbd","History","download");["The Archivist — Completed","Night Ferry — Failed","Paper Kingdoms — Completed"].forEach(t=>p.append(el("div","data-row",t)));x.append(p)}else if(state.tab.sabnzbd==="Statistics"){const p=panel("SABnzbd","Statistics","download");p.append(bars([45,55,30,70,50,80,65,90,42,62,72,38,58,84,50,75],"warm"));p.append(el("div","notice","Downloaded today: 18.2 GB · This week: 91.4 GB · This month: 320 GB"));x.append(p)}else{const p=panel("SABnzbd","Options","settings");p.append(button(state.paused?"Resume all downloads":"Pause all downloads","pause"));p.append(el("div","notice","Speed limits, news server switches and NZB submission are unavailable in this demo."));x.append(p)}return x}
-function library(page,items,kind){const x=el("div");const h=head(kind);const summary=el("div","library-summary");if(page==="radarr")add(summary,summaryItem("18","Movies"),summaryItem("13","Downloaded"),summaryItem("3","Missing"),summaryItem("164 GB","On disk"));else add(summary,summaryItem("8 series",""),summaryItem("99 of 108","episodes"),summaryItem("263 GB",""));h.append(summary);x.append(h,tabs(page,["Library","Queue","Calendar","History","Missing","System","Options"]));if(state.tab[page]==="Library"){const layout=el("div","library-layout"),grid=el("div","library-grid"),az=el("div","az");items.forEach((m,i)=>{const card=el("button","poster-card");card.type="button";card.dataset.movie=m[0];const art=el("div","poster-art "+m[3]);art.append(el("span","",m[0]));const title=el("span","poster-title",m[0]);const sub=el("span","poster-sub",m[1]+" · "+m[2]);add(card,art,title,sub);if(i===0)card.classList.add("selected");grid.append(card)});az.append(el("button","","#"));for(let i=65;i<=90;i++){const b=el("button","",String.fromCharCode(i));az.append(b)}layout.append(grid,az);x.append(layout)}else if(state.tab[page]==="Queue"){x.append(queueList())}else if(state.tab[page]==="Calendar"){x.append(calendarList())}else{const p=panel(kind,state.tab[page],"film");p.append(el("div","notice",state.tab[page]+" view with fictional demo records."));x.append(p)}return x}
-function summaryItem(v,l){const d=el("div");add(d,el("strong","",v),el("span","",l));return d}
-function calendarList(){const list=el("div","calendar-list");events.filter(e=>state.filter==="Everything"||(state.filter==="Episodes only"&&e[4]!=="Movie")||(state.filter==="Movies only"&&e[4]==="Movie")).forEach(e=>list.append(calendarItem(e)));return list}
-function calendarItem(e){const b=el("button","calendar-item");b.type="button";const date=el("div","calendar-date");add(date,el("strong","",e[0]),el("span","",e[1]));const c=el("div","calendar-copy"),art=el("div","calendar-poster "+e[6]);add(c,art,el("strong","",e[2]),el("span","",e[3]));const type=el("div","calendar-type",e[4]);if(e[5])type.append(el("small","",e[5]));add(b,date,c,type);return b}
-function calendar(){const x=el("div");x.append(head("Calendar","Episodes and movies · sample schedule"));const controls=el("div","controls");["Everything","Episodes only","Movies only"].forEach(label=>{const b=button(label,"filter:"+label,"demo-control"+(state.filter===label?" primary":""));controls.append(b)});x.append(controls,calendarList());return x}
-function sonarr(){return library("sonarr",series.map(s=>[s[0],2025,"TV-14",s[2]]),"Sonarr")}
-function radarr(){return library("radarr",movies,"Radarr")}
-function seerr(){const x=el("div");x.append(head("Seerr"),tabs("seerr",["Discover","Requests","Issues","Search"]));if(state.tab.seerr==="Discover"){x.append(posterRow("","Trending",movies.slice(0,8),"sparkles"),posterRow("","Popular movies",movies.slice(6,14),"sparkles"),posterRow("","Popular series",series.map(s=>[s[0],2025,"TV-14",s[2]]),"sparkles"))}else if(state.tab.seerr==="Requests"){const p=panel("Seerr","Requests","sparkles");state.requests.forEach((r,i)=>{const row=el("div","data-row"),left=el("span","",r.title+" · requested by "+r.user),right=el("span","");if(r.status==="Pending"){const a=button("Approve","approve:"+i,"demo-control primary"),d=button("Decline","decline:"+i,"demo-control");add(right,a,d)}else right.textContent=r.status;add(row,left,right);p.append(row)});x.append(p)}else{const p=panel("Seerr",state.tab.seerr,"sparkles");p.append(el("div","notice","This section is represented with sample-only content. No request, issue or external search service is contacted."));x.append(p)}return x}
-function pihole(){const x=el("div");x.append(head("Pi-hole","API v6 · "+(state.blocking?"Blocking on":"Blocking paused")));const st=el("div","grid stats-row");add(st,stat("48211","Queries today"),stat("7342","Blocked today"),stat("15.2%","Blocked share"),stat("162345","Domains on blocklists"),stat("14","Active clients"));st.classList.add("five");x.append(st);const controls=el("div","controls");add(controls,button("Ⅱ  Pause 5 minutes","blocking","demo-control primary"),button("Ⅱ  Pause 30 minutes","blocking"),button("Ⅱ  Pause 1 hour","blocking"),button("⊗  Turn off","blocking"));x.append(controls);const pair=el("div","grid two-col"),chart=panel("From Pi-hole","Last 24 hours","shield");chart.append(bars([58,83,70,42,28,33,51,74,82,58,39,26,43,70,84,67,55,31,47,72,83,64,45],""));chart.append(chartLabels());const lists=el("div","grid");const top=panel("From Pi-hole","Top blocked","shield");[["ads.example.net","900"],["tracker.example.com","730"],["telemetry.example.org","560"],["pixel.example.io","390"]].forEach(r=>top.append(dataRow(r[0],r[1])));const clients=panel("From Pi-hole","Top clients","tv");[["living-room-tv","12000"],["phone","9500"],["192.168.1.60","7000"],["laptop","4500"]].forEach(r=>clients.append(dataRow(r[0],r[1])));lists.append(top,clients);pair.append(chart,lists);x.append(pair,el("div","notice","Demo only: blocking status changes locally. No DNS, Pi-hole or network service is contacted."));return x}
-function dataRow(a,b){const d=el("div","data-row");add(d,el("span","",a),el("span","",b));return d}
-function sites(){const x=el("div");x.append(head("My sites","Local shortcuts are disabled in the demo"));const p=panel("","Saved sites","globe");["Router","NAS","Plex","Pi-hole admin"].forEach(t=>{const r=el("div","data-row");add(r,el("span","",t),el("span","","Unavailable"));p.append(r)});x.append(p,el("div","notice","No local URLs are stored or opened. This demo cannot navigate to devices on your network."));return x}
-function settings(){const x=el("div");x.append(head("Settings","Read-only preview"));const g=el("div","settings-list");[["SABnzbd","Connection details and download settings."],["Radarr","Connection details, root folders and quality profiles."],["Sonarr","Connection details, root folders and series settings."],["Seerr","Connection details and request preferences."],["Pi-hole","Connection details and blocking status."],["Online lists","TMDB, Trakt, TVmaze and AniList keys."],["Dashboard","Move, hide and restore dashboard cards."],["About BrewDash","Version, credits and data-source acknowledgements."],["Phone setup","Disabled in this demo. No QR code, pairing endpoint or companion service is present."]];itemsSettings(g);function itemsSettings(target){[["SABnzbd","Connection details and download settings."],["Radarr","Connection details, root folders and quality profiles."],["Sonarr","Connection details, root folders and series settings."],["Seerr","Connection details and request preferences."],["Pi-hole","Connection details and blocking status."],["Online lists","TMDB, Trakt, TVmaze and AniList keys."],["Dashboard","Move, hide and restore dashboard cards."],["About BrewDash","Version, credits and data-source acknowledgements."],["Phone setup","Disabled in this demo. No QR code, pairing endpoint or companion service is present."]].forEach(a=>{const c=el("article","setting-row");add(c,el("strong","",a[0]),el("p","",a[1]));target.append(c)})}x.append(g,el("div","notice","All values are fictional. The website demo does not accept API keys, passwords, uploads or service configuration."));return x}
-function search(){const x=el("div");x.append(head("Search","Local sample records only"));const input=el("input","search-input");input.placeholder="Search your movies and series";input.value=state.query;const results=el("div","search-results");const update=()=>{results.replaceChildren();const q=input.value.toLowerCase();const matches=[...movies.map(m=>({title:m[0],meta:"Movie · "+m[1]+" · "+m[2],colour:m[3]})),...series.map(s=>({title:s[0],meta:"Series · "+s[1],colour:s[2]}))].filter(m=>m.title.toLowerCase().includes(q));matches.forEach(m=>{const b=el("button","search-result");b.type="button";b.dataset.movie=m.title;add(b,el("span","mini-poster "+m.colour),(()=>{const d=el("span");add(d,el("strong","",m.title),el("small","",m.meta));return d})());results.append(b)});if(!matches.length)results.append(el("div","notice","No matching sample titles."))};input.addEventListener("input",()=>{state.query=input.value;update()});update();x.append(input,results);return x}
-function detail(title){const item=movies.find(m=>m[0]===title),show=series.find(s=>s[0]===title);if(!item&&!show)return;const name=item?item[0]:show[0],colour=item?item[3]:show[2],meta=item?(item[1]+" · "+item[2]):show[1];const root=$("overlay-root");root.replaceChildren();const bg=el("div","overlay"),box=el("section","dialog");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");const h=el("div","dialog-head");add(h,el("h2","",name),button("✕","close"));const art=el("div","poster-art "+colour);art.classList.add("detail-art");art.append(el("span","",name));add(box,h,art,el("p","",meta+" · Fictional poster placeholder."),el("p","", "This is a local visual preview. Add, delete, search and library actions are disabled."));const actions=el("div","dialog-actions");actions.append(button("Close","close","demo-control primary"));box.append(actions);bg.append(box);bg.addEventListener("click",e=>{if(e.target===bg)closeDialog()});root.append(bg)}
-function closeDialog(){$("overlay-root").replaceChildren()}
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),1900)}
-function render(){const nav=$("navigation");nav.replaceChildren();NAV.forEach(([id,icon,label])=>{const b=el("button","nav-item"+(state.page===id?" active":""));b.type="button";b.dataset.page=id;b.title=label;b.setAttribute("aria-label",label);b.append(svg(icon));nav.append(b)});const pages={dashboard,calendar,sabnzbd:sab,radarr,sonarr,seerr,pihole,sites,settings,search};$("content").replaceChildren((pages[state.page]||dashboard)())}
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){state.page=nav.dataset.page;render();return}const tab=e.target.closest("[data-tab]");if(tab){state.tab[state.page]=tab.dataset.tab;render();return}const movie=e.target.closest("[data-movie]");if(movie){detail(movie.dataset.movie);return}const action=e.target.closest("[data-action]");if(!action)return;const a=action.dataset.action;if(a==="pause"){state.paused=!state.paused;toast(state.paused?"Demo queue paused":"Demo queue resumed");render()}else if(a==="blocking"){state.blocking=!state.blocking;toast(state.blocking?"Demo blocking enabled":"Demo blocking paused");render()}else if(a.startsWith("approve:")||a.startsWith("decline:")){const [op,i]=a.split(":");const r=state.requests[Number(i)];if(r){r.status=op==="approve"?"Approved":"Declined";toast("Demo request "+r.status.toLowerCase());render()}}else if(a.startsWith("nav:")){state.page=a.slice(4);render()}else if(a.startsWith("filter:")){state.filter=a.slice(7);render()}else if(a==="phone"){toast("Phone setup is intentionally unavailable")}else if(a==="missing-movies"||a==="missing-episodes"){toast("Search is simulated; no service is contacted")}else if(a==="close")closeDialog()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDialog();return}if($("overlay-root").childElementCount)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const items=[...document.querySelectorAll(".poster-card")];const i=items.indexOf(document.activeElement);if(i>=0){e.preventDefault();items[Math.max(0,Math.min(items.length-1,i+(e.key==="ArrowRight"?1:-1)))].focus()}}});
-render();
+(() => {
+  const sections = [
+    {id:"dashboard",label:"Dashboard",description:"The dashboard, including its real scroll positions and add-title screens.",shots:[["dashboard","Main dashboard"],["dashboard-scrolled","Dashboard · scrolled"],["dashboard-rows","Dashboard · poster rows"],["dashboard-add-movie","Add a movie"],["dashboard-add-series","Add a series"]]},
+    {id:"calendar",label:"Calendar",description:"Upcoming episodes and movie releases in the native calendar screen.",shots:[["calendar","Calendar"]]},
+    {id:"sabnzbd",label:"SABnzbd",description:"Download queue, statistics, options and news-server settings.",shots:[["sabnzbd","Queue"],["sabnzbd-stats","Statistics"],["sabnzbd-options","Options"],["sabnzbd-servers","News servers"]]},
+    {id:"radarr",label:"Radarr",description:"Movie library, item detail, queue, interactive releases, history and server status.",shots:[["radarr","Library"],["radarr-detail","Movie detail"],["radarr-queue","Queue"],["radarr-releases","Interactive search"],["radarr-history","History"],["radarr-system","System"],["radarr-jump","Library · quick jump"]]},
+    {id:"sonarr",label:"Sonarr",description:"Series library, series detail, season and episode views.",shots:[["sonarr","Library"],["sonarr-series","Series detail"],["sonarr-season","Season episodes"],["sonarr-jump","Library · quick jump"]]},
+    {id:"seerr",label:"Seerr",description:"Discovery, pending requests and the season picker.",shots:[["seerr","Discover"],["seerr-requests","Requests"],["seerr-season-picker","Request · season picker"]]},
+    {id:"pihole",label:"Pi-hole",description:"Query totals, blocking status, history chart, top domains and clients.",shots:[["pihole","Overview"]]},
+    {id:"sites",label:"My sites",description:"The custom local-sites screen, shown with fictional example addresses.",shots:[["sites","My sites"]]},
+    {id:"settings",label:"Settings",description:"Service configuration, online-list options and About information.",shots:[["settings","Settings overview"],["settings-service","Service settings"],["online-lists","Online lists"],["online-lists-buttons","Online lists · controls"],["online-lists-country","Age-rating country"],["about","About BrewDash"]]},
+    {id:"search",label:"Search",description:"The native search results and on-screen keyboard.",shots:[["search","Search results"],["keyboard","On-screen keyboard"]]},
+    {id:"rail",label:"Navigation",description:"The native side navigation rail.",shots:[["rail","Navigation rail"]]}
+  ];
+  const byId = id => document.getElementById(id);
+  let sectionIndex = 0;
+  let shotIndex = 0;
+  const nav = byId("section-nav");
+
+  function currentSection(){return sections[sectionIndex]}
+  function currentShot(){return currentSection().shots[shotIndex]}
+
+  function renderNav(){
+    nav.replaceChildren();
+    sections.forEach((section,index)=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="section-button"+(index===sectionIndex?" active":"");
+      button.textContent=section.label;
+      button.setAttribute("aria-current",index===sectionIndex?"page":"false");
+      button.addEventListener("click",()=>{sectionIndex=index;shotIndex=0;render()});
+      nav.append(button);
+    });
+  }
+
+  function render(){
+    const section=currentSection();
+    const shot=currentShot();
+    const image=byId("screen-image");
+    image.src="./assets/"+shot[0]+".png";
+    image.alt="BrewDash native application screenshot: "+section.label+" — "+shot[1];
+    byId("screen-title").textContent=section.label;
+    byId("screen-description").textContent=section.description;
+    byId("screen-count").textContent=(shotIndex+1)+" / "+section.shots.length;
+    byId("screen-filename").textContent=shot[0]+".png";
+    byId("shot-name").textContent=shot[1];
+    byId("previous").disabled=shotIndex===0;
+    byId("next").disabled=shotIndex===section.shots.length-1;
+    byId("previous").style.opacity=shotIndex===0?".45":"1";
+    byId("next").style.opacity=shotIndex===section.shots.length-1?".45":"1";
+    renderNav();
+  }
+
+  function stepShot(delta){
+    const next=shotIndex+delta;
+    if(next>=0&&next<currentSection().shots.length){shotIndex=next;render()}
+  }
+  function stepSection(delta){
+    const next=sectionIndex+delta;
+    if(next>=0&&next<sections.length){sectionIndex=next;shotIndex=0;render()}
+  }
+  function handleKey(key){
+    if(key==="left")stepShot(-1);
+    else if(key==="right"||key==="ok")stepShot(1);
+    else if(key==="up")stepSection(-1);
+    else if(key==="down")stepSection(1);
+    else if(key==="back"){if(shotIndex>0){shotIndex=0;render()}else{sectionIndex=0;shotIndex=0;render()}}
+    else if(key==="home"){sectionIndex=0;shotIndex=0;render()}
+  }
+
+  document.querySelectorAll("[data-key]").forEach(button=>{
+    button.addEventListener("click",()=>handleKey(button.dataset.key));
+  });
+  byId("previous").addEventListener("click",()=>stepShot(-1));
+  byId("next").addEventListener("click",()=>stepShot(1));
+  document.addEventListener("keydown",event=>{
+    const map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",Enter:"ok"," ":"ok",Escape:"back",Backspace:"back",Home:"home"};
+    const key=map[event.key];
+    if(key){event.preventDefault();handleKey(key)}
+  });
+  byId("screen-image").addEventListener("click",()=>stepShot(1));
+  render();
 })();
