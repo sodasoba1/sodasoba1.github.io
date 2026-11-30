@@ -1,0 +1,81 @@
+name: Build BrewDash demo screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'brewdash/demo/index.html'
+      - 'brewdash/demo/demo.css'
+      - 'brewdash/demo/demo.js'
+      - '.github/workflows/brewdash-demo-assets.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brewdash-demo-assets
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Check out BrewDash source
+        uses: actions/checkout@v4
+        with:
+          repository: sodasoba1/BrewDash
+          ref: main
+          path: source/BrewDash
+
+      - name: Install desktop rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes pkg-config libsdl2-dev libgl-dev libegl1-mesa-dev libgles2-mesa-dev xvfb xauth
+
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: 1.93.0
+          cache: true
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build BrewDash from source
+        working-directory: source/BrewDash
+        run: cargo build --release --locked --bin brewdash
+
+      - name: Generate native screenshots using the mock server
+        working-directory: source/BrewDash
+        run: |
+          set -eu
+          OUT="$RUNNER_TEMP/brewdash-screenshots"
+          sh tools/screenshots.sh target/release/brewdash "$OUT"
+          expected=$(grep -c '^shot ' tools/screenshots.sh)
+          actual=$(find "$OUT" -maxdepth 1 -type f -name '*.png' | wc -l)
+          test "$actual" -eq "$expected"
+          echo "Rendered $actual native screens."
+
+      - name: Update website screenshot assets
+        run: |
+          set -eu
+          mkdir -p site/brewdash/demo/assets
+          cp "$RUNNER_TEMP"/brewdash-screenshots/*.png site/brewdash/demo/assets/
+          git -C site config user.name "github-actions[bot]"
+          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C site add brewdash/demo/assets
+          if git -C site diff --cached --quiet; then
+            echo "Screenshot assets are already up to date."
+          else
+            git -C site commit -m "Refresh BrewDash native demo screenshots"
+            git -C site push
+          fi
