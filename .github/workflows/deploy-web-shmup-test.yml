@@ -2,11 +2,14 @@ name: Deploy Web-shmup isolated test preview
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/deploy-web-shmup-test.yml
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: web-shmup-test-preview
@@ -66,15 +69,3 @@ jobs:
             git -C site commit -m "Deploy isolated Web-shmup stress-test preview"
             git -C site push origin HEAD:main
           fi
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload complete website snapshot
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/
-
-      - name: Deploy GitHub Pages snapshot
-        id: deployment
-        uses: actions/deploy-pages@v4
