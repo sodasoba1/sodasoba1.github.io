@@ -51,6 +51,7 @@ jobs:
           cp source/Web-shmup/build/web_shmup.js "$DEST/"
           cp source/Web-shmup/build/web_shmup.wasm "$DEST/"
           cp source/Web-shmup/build/web_shmup.data "$DEST/"
+          rm -f "$DEST/DEPLOY-INFO.txt"
           printf 'Web-shmup source branch: test/asset-stress-build\nSource commit: %s\n' "$(git -C source/Web-shmup rev-parse HEAD)" > "$DEST/BUILD-INFO.txt"
 
       - name: Commit only the test preview directory
