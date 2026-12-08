@@ -2,10 +2,6 @@ name: Deploy Web-shmup isolated test preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/deploy-web-shmup-test.yml'
 
 permissions:
   contents: write
@@ -24,10 +20,13 @@ jobs:
         with:
           path: site
 
-      - name: Fetch Web-shmup stress-test branch
-        run: |
-          mkdir -p source
-          git clone --depth 1 --branch test/asset-stress-build https://github.com/sodasoba1/Web-shmup.git source/Web-shmup
+      - name: Check out Web-shmup stress-test branch
+        uses: actions/checkout@v4
+        with:
+          repository: sodasoba1/Web-shmup
+          ref: test/asset-stress-build
+          token: ${{ secrets.WEB_SHMUP_READ_TOKEN }}
+          path: source/Web-shmup
 
       - name: Set up Emscripten
         uses: mymindstorm/setup-emsdk@v14
