@@ -1,0 +1,68 @@
+name: Deploy Web-shmup isolated test preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-web-shmup-test.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-shmup-test-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Check out Web-shmup stress-test branch
+        uses: actions/checkout@v4
+        with:
+          repository: sodasoba1/Web-shmup
+          ref: test/asset-stress-build
+          path: source/Web-shmup
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+          actions-cache-folder: emsdk-cache
+
+      - name: Build browser game
+        working-directory: source/Web-shmup
+        run: |
+          emcmake cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+
+      - name: Stage isolated preview files
+        run: |
+          set -eu
+          DEST="site/web-shmup-test"
+          mkdir -p "$DEST"
+          cp source/Web-shmup/build/web_shmup.html "$DEST/index.html"
+          cp source/Web-shmup/build/web_shmup.js "$DEST/"
+          cp source/Web-shmup/build/web_shmup.wasm "$DEST/"
+          cp source/Web-shmup/build/web_shmup.data "$DEST/"
+          printf 'Web-shmup source branch: test/asset-stress-build\nSource commit: %s\n' "$(git -C source/Web-shmup rev-parse HEAD)" > "$DEST/BUILD-INFO.txt"
+
+      - name: Publish only the test directory
+        run: |
+          set -eu
+          git -C site config user.name "github-actions[bot]"
+          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C site add web-shmup-test
+          if git -C site diff --cached --quiet; then
+            echo "The test preview is already up to date."
+          else
+            git -C site commit -m "Deploy isolated Web-shmup stress-test preview"
+            git -C site push origin HEAD:main
+          fi
