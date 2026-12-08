@@ -1,6 +1,6 @@
 Web-shmup stress-test preview
 
-The preview deploy workflow is ready but requires the repository secret
+The isolated preview workflow is ready but requires the repository secret
 WEB_SHMUP_READ_TOKEN in sodasoba1/sodasoba1.github.io.
 
 Create a fine-grained GitHub token restricted to the private repository
@@ -10,7 +10,9 @@ Actions secret named WEB_SHMUP_READ_TOKEN.
 After adding the secret, run:
 Actions -> Deploy Web-shmup isolated test preview -> Run workflow.
 
-The workflow publishes only this directory:
-https://sodasoba1.github.io/web-shmup-test/
+The workflow rebuilds the private stress-test branch, commits only the
+web-shmup-test directory, and deploys a complete snapshot of the existing
+website plus that new directory. No existing website files are changed.
 
-It does not change or replace any other website content.
+Preview URL:
+https://sodasoba1.github.io/web-shmup-test/
