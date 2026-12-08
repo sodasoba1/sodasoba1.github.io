@@ -1,4 +1,4 @@
-name: Deploy Web-shmup isolated test preview
+name: Deploy Web-shmup isolated test preview # rebuild after attract-mode fix
 
 on:
   workflow_dispatch:
