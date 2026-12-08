@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web-shmup stress-test preview</title>
+  <style>
+    :root{color-scheme:dark;background:#080d20;color:#dcecff;font:16px/1.6 system-ui,sans-serif}
+    body{max-width:760px;margin:12vh auto;padding:24px}
+    main{border:1px solid #17617d;background:#0d1730;padding:28px}
+    h1{color:#54eaff;letter-spacing:.08em}
+    code{color:#ff70c4}
+    a{color:#6deaff}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>WEB-SHMUP // STRESS TEST</h1>
+    <p>The isolated preview path is reserved. The WebAssembly game has compiled successfully, but the live test build has not yet been copied here.</p>
+    <p>Deployment requires the website repository secret <code>WEB_SHMUP_READ_TOKEN</code>, scoped to read the private <code>sodasoba1/Web-shmup</code> repository.</p>
+    <p>After adding that secret, run <a href="https://github.com/sodasoba1/sodasoba1.github.io/actions/workflows/deploy-web-shmup-test.yml">Deploy Web-shmup isolated test preview</a>. The workflow replaces only this directory with the game build.</p>
+  </main>
+</body>
+</html>
