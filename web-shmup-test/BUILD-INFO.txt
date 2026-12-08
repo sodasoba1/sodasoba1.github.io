@@ -1,2 +1,2 @@
 Web-shmup source branch: test/asset-stress-build
-Source commit: 459c8d428df78bc72590c1515e01eaa3b6cc36c8
+Source commit: 21683fbd9b8dc860015f3956d303c33f9dd55faa
