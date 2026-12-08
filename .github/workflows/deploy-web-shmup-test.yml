@@ -5,10 +5,12 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: web-shmup-test-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-publish:
@@ -20,7 +22,7 @@ jobs:
         with:
           path: site
 
-      - name: Check out Web-shmup stress-test branch
+      - name: Check out private Web-shmup stress-test branch
         uses: actions/checkout@v4
         with:
           repository: sodasoba1/Web-shmup
@@ -51,15 +53,27 @@ jobs:
           cp source/Web-shmup/build/web_shmup.data "$DEST/"
           printf 'Web-shmup source branch: test/asset-stress-build\nSource commit: %s\n' "$(git -C source/Web-shmup rev-parse HEAD)" > "$DEST/BUILD-INFO.txt"
 
-      - name: Publish only the test directory
+      - name: Commit only the test preview directory
         run: |
           set -eu
           git -C site config user.name "github-actions[bot]"
           git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C site add web-shmup-test
           if git -C site diff --cached --quiet; then
-            echo "The test preview is already up to date."
+            echo "The test preview files are already up to date."
           else
             git -C site commit -m "Deploy isolated Web-shmup stress-test preview"
             git -C site push origin HEAD:main
           fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload complete website snapshot
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Deploy GitHub Pages snapshot
+        id: deployment
+        uses: actions/deploy-pages@v4
